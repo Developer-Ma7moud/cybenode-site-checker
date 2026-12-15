@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أداة فحص المواقع وسرعتها وعمر الدومين | CybeNode</title>
+<meta name="description" content="افحص أي موقع مجاناً: سرعة الاستجابة، عمر الدومين وتاريخ انتهائه، سجلات DNS، عنوان IP والاستضافة، HTTPS وهيدرز الأمان.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070d1a;--card:rgba(255,255,255,.96);--ink:#0f172a;--mut:#64748b;--blue:#2563eb;--teal:#14b8a6;--grad:linear-gradient(135deg,#2563eb,#14b8a6)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Cairo",system-ui,Tahoma,sans-serif;color:var(--ink);
+background:radial-gradient(900px 500px at 85% -10%,rgba(20,184,166,.35),transparent 60%),
+radial-gradient(800px 500px at 10% 0%,rgba(37,99,235,.4),transparent 60%),var(--bg);min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:28px 14px 44px}
+.hero{text-align:center;color:#fff;padding:34px 16px 8px}
+.hero .logo{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);
+padding:6px 18px;border-radius:999px;font-weight:800;backdrop-filter:blur(8px)}
+.hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem);font-weight:900;margin:18px 0 8px;line-height:1.5}
+.hero h1 .g{background:linear-gradient(90deg,#38bdf8,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#cbd5e1;line-height:2;max-width:680px;margin:0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 4px}
+.chips span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e2e8f0;
+border-radius:999px;padding:4px 14px;font-size:.9rem;font-weight:700}
+.card{background:var(--card);border-radius:22px;padding:24px;margin:18px 0 0;
+box-shadow:0 24px 50px rgba(2,6,23,.45);animation:up .55s ease both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+h2{font-size:1.25rem;font-weight:900;margin:0 0 14px;line-height:1.6}
+h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--grad);margin-left:10px}
+.sub{color:#475569;line-height:2;margin:0 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:220px;border:2px solid #e2e8f0;border-radius:14px;padding:14px 16px;
+font:inherit;font-size:1.05rem;font-weight:700;background:#f8fafc;direction:ltr;text-align:left;transition:.2s}
+input[type=text]:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.btn{appearance:none;border:0;background:var(--grad);color:#fff;border-radius:14px;padding:14px 34px;
+font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer;transition:.2s;box-shadow:0 10px 24px rgba(37,99,235,.35)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(37,99,235,.45)}
+.btn:active{transform:none}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn.ghost{background:#fff;color:var(--blue);border:2px solid #bfdbfe;box-shadow:none}
+.status{min-height:1.9em;font-weight:800;color:#166534;margin:12px 0 0;line-height:1.9}
+.status.err{color:#b91c1c}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.metric{border:1px solid #e2e8f0;border-radius:16px;padding:16px;background:linear-gradient(180deg,#f8fafc,#fff);transition:.2s}
+.metric:hover{border-color:#93c5fd;transform:translateY(-2px)}
+.metric .k{color:var(--mut);font-size:.9rem;font-weight:800;line-height:1.8}
+.metric .v{font-size:1.4rem;font-weight:900;line-height:1.7;word-break:break-word}
+.metric .v.small{font-size:1.02rem}
+.good{color:#15803d}.mid{color:#b45309}.bad{color:#b91c1c}
+table{width:100%;border-collapse:collapse;line-height:1.95}
+td,th{border-bottom:1px solid #eef2f7;padding:10px 8px;text-align:right;vertical-align:top;word-break:break-word}
+tr:hover td{background:#f8fafc}
+th{color:#475569;white-space:nowrap;width:34%;font-weight:800}
+.ltr{direction:ltr;text-align:left;unicode-bidi:plaintext;font-family:"JetBrains Mono",monospace;font-size:.95em}
+.badge{display:inline-block;border-radius:999px;padding:2px 14px;font-size:.88rem;font-weight:900}
+.b-ok{background:#dcfce7;color:#166534}.b-no{background:#fee2e2;color:#991b1b}.b-mid{background:#fef3c7;color:#92400e}
+pre{background:#0d1117;color:#e6edf3;border-radius:16px;padding:16px;overflow-x:auto;direction:ltr;text-align:left;
+font-family:"JetBrains Mono",monospace;font-size:.85rem;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:16px;padding:14px 16px;line-height:2}
+.warn{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:14px 16px;line-height:2}
+.hidden{display:none}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #bfdbfe;border-top-color:var(--blue);
+border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-left:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+a{color:var(--blue);font-weight:800}
+footer{text-align:center;color:#94a3b8;padding:26px 10px 0;line-height:2;font-weight:700}
+footer a{color:#7dd3fc;text-decoration:none}
+@media(max-width:560px){.btn{flex:1}input[type=text]{min-width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <span class="logo">CybeNode Tools</span>
+  <h1>أداة فحص المواقع <span class="g">وسرعتها وعمر الدومين</span></h1>
+  <p>تقرير شامل لأي موقع في ثوانٍ: سرعة الاستجابة، عمر الدومين وانتهاؤه، سجلات DNS، الاستضافة، وهيدرز الأمان.</p>
+  <div class="chips"><span>سرعة الاستجابة</span><span>عمر الدومين</span><span>DNS</span><span>الاستضافة وIP</span><span>هيدرز الأمان</span><span>robots وsitemap</span></div>
+</header>
+
+  <section class="card">
+    <h2>ابدأ الفحص</h2>
+    <p class="sub">اكتب رابط أي موقع أو دومين واضغط «افحص الآن»، وستحصل على تقرير شامل: سرعة الاستجابة من متصفحك، عمر الدومين وتاريخ تسجيله وانتهائه، سجلات DNS، عنوان IP وبلد الاستضافة وشركتها، حالة HTTPS وهيدرز الأمان، ووجود ملفي robots.txt وsitemap.xml.</p>
+    <div class="row">
+      <input type="text" id="url" placeholder="example.com أو https://example.com" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn" id="run">افحص الآن</button>
+      <button type="button" class="btn ghost hidden" id="copy">نسخ التقرير</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card hidden" id="summaryCard">
+    <h2>ملخص الفحص: <span class="ltr" id="sumDomain"></span></h2>
+    <div class="grid" id="summaryGrid"></div>
+  </section>
+
+  <section class="card hidden" id="speedCard">
+    <h2>سرعة الاستجابة</h2>
+    <div class="grid" id="speedGrid"></div>
+    <p class="sub" style="margin-top:12px">القياس يتم من متصفحك واتصالك الحالي، فيتأثر بسرعة الإنترنت عندك وبعدك عن الخادم. كرر الفحص أكثر من مرة وخذ المتوسط، ولا تقارن موقعين إلا من نفس الاتصال والوقت تقريباً.</p>
+  </section>
+
+  <section class="card hidden" id="domainCard">
+    <h2>عمر الدومين وبيانات التسجيل</h2>
+    <table id="domainTable"></table>
+  </section>
+
+  <section class="card hidden" id="serverCard">
+    <h2>الخادم والاستضافة</h2>
+    <table id="serverTable"></table>
+  </section>
+
+  <section class="card hidden" id="securityCard">
+    <h2>الأمان والهيدرز</h2>
+    <table id="securityTable"></table>
+  </section>
+
+  <section class="card hidden" id="dnsCard">
+    <h2>سجلات DNS</h2>
+    <table id="dnsTable"></table>
+  </section>
+
+  <section class="card hidden" id="headersCard">
+    <h2>هيدرز الاستجابة الخام</h2>
+    <pre id="rawHeaders"></pre>
+  </section>
+
+  <section class="card">
+    <h2>طريقة الاستخدام</h2>
+    <ol style="line-height:2;margin:0;padding:0 22px 0 0">
+      <li>اكتب الدومين فقط مثل example.com أو الرابط الكامل، واضغط «افحص الآن».</li>
+      <li>انتظر ثواني حتى تكتمل كل الفحوصات، ثم راجع الملخص ثم التفاصيل قسماً قسماً.</li>
+      <li>انسخ التقرير بزر «نسخ التقرير» إذا أردت حفظه أو مشاركته.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>حدود وملحوظات صادقة</h2>
+    <div class="warn"><strong>تنبيه:</strong> هذه الأداة فحص سريع من المتصفح، وليست بديلاً عن أدوات قياس الأداء الاحترافية من خوادم متعددة حول العالم، ولا عن فحص أمني متخصص.</div>
+    <ul style="line-height:2;margin:12px 0 0;padding:0 22px 0 0">
+      <li>سرعة الاستجابة مقاسة من جهازك واتصالك، فتختلف من زائر لآخر ومن وقت لآخر.</li>
+      <li>عمر الدومين يأتي من سجلات RDAP الرسمية؛ بعض الامتدادات لا تنشر كل البيانات، فقد تظهر حقول ناقصة.</li>
+      <li>بيانات بلد الاستضافة والشركة تقريبية وتعتمد على قواعد بيانات عناوين IP، وقد تشير لبلد شبكة التوزيع CDN لا الخادم الأصلي.</li>
+      <li>غياب هيدر أمان لا يعني أن الموقع مخترق، ووجوده لا يعني أنه آمن تماماً؛ هي مؤشرات إعدادات فقط.</li>
+    </ul>
+    <p class="note" style="margin-top:14px"><strong>الخصوصية:</strong> الدومين الذي تكتبه يُرسل لخدمات فحص عامة (سجلات RDAP وDNS وهيدرز) لتنفيذ الفحص، فلا تكتب روابط خاصة أو داخلية أو تحتوي بيانات حساسة.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var input=$("url"),runBtn=$("run"),copyBtn=$("copy"),statusEl=$("status");
+var reportLines=[];
+
+function setStatus(msg,err){statusEl.textContent=msg||"";statusEl.className="status"+(err?" err":"");}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function show(id){$(id).classList.remove("hidden");}
+function metric(k,v,cls,small){return '<div class="metric"><div class="k">'+esc(k)+'</div><div class="v'+(small?" small":"")+(cls?" "+cls:"")+'">'+v+"</div></div>";}
+function row(k,v){return "<tr><th>"+esc(k)+"</th><td>"+v+"</td></tr>";}
+function badge(ok,yes,no){return '<span class="badge '+(ok?"b-ok":"b-no")+'">'+esc(ok?yes:no)+"</span>";}
+function fmtDate(d){try{return new Intl.DateTimeFormat("ar-EG",{year:"numeric",month:"long",day:"numeric"}).format(d);}catch(e){return d.toISOString().slice(0,10);}}
+function ageText(from,to){
+  var ms=to-from,days=Math.floor(ms/86400000);
+  var y=Math.floor(days/365.25),m=Math.floor((days-y*365.25)/30.44),d=Math.round(days-y*365.25-m*30.44);
+  var parts=[];
+  if(y)parts.push(y+(y===1?" سنة":y===2?" سنتان":" سنوات"));
+  if(m)parts.push(m+(m===1?" شهر":m===2?" شهران":" شهور"));
+  if(d||!parts.length)parts.push(d+(d===1?" يوم":" يوماً"));
+  return {text:parts.join(" و"),days:days};
+}
+function parseTarget(raw){
+  var s=String(raw||"").trim();
+  if(!s)return null;
+  if(!/^https?:\/\//i.test(s))s="https://"+s;
+  try{
+    var u=new URL(s);
+    var host=u.hostname.toLowerCase();
+    if(!host||host.indexOf(".")===-1)return null;
+    var parts=host.split(".");
+    var domain=parts.length>2?parts.slice(-2).join("."):host;
+    // امتدادات مركبة شائعة
+    if(parts.length>2&&/^(co|com|net|org|gov|edu|ac)$/.test(parts[parts.length-2])&&parts[parts.length-1].length===2){
+      domain=parts.slice(-3).join(".");
+    }
+    return {url:u.protocol+"//"+host+(u.pathname==="/"?"":u.pathname),host:host,domain:domain,origin:u.protocol+"//"+host};
+  }catch(e){return null;}
+}
+function timedFetch(url,opts){
+  var t0=performance.now();
+  return fetch(url,opts).then(function(r){return {res:r,ms:performance.now()-t0};})
+    .catch(function(e){return {err:e,ms:performance.now()-t0};});
+}
+function dnsQuery(name,type){
+  return fetch("https://cloudflare-dns.com/dns-query?name="+encodeURIComponent(name)+"&type="+type,
+    {headers:{Accept:"application/dns-json"}})
+    .then(function(r){return r.json();})
+    .then(function(d){return (d.Answer||[]).map(function(a){return {ttl:a.TTL,data:a.data};});})
+    .catch(function(){return null;});
+}
+function hackHeaders(target){
+  return fetch("https://api.hackertarget.com/httpheaders/?q="+encodeURIComponent(target))
+    .then(function(r){return r.text();})
+    .catch(function(){return null;});
+}
+function parseHeaders(text){
+  var blocks=String(text||"").trim().split(/\n\s*\n/).filter(Boolean);
+  var last=blocks[blocks.length-1]||"";
+  var lines=last.split("\n");
+  var map={},statusLine=lines[0]||"";
+  lines.slice(1).forEach(function(l){
+    var i=l.indexOf(":");
+    if(i>0)map[l.slice(0,i).trim().toLowerCase()]=l.slice(i+1).trim();
+  });
+  var redirects=Math.max(0,blocks.length-1);
+  return {statusLine:statusLine,map:map,redirects:redirects,raw:text};
+}
+
+function checkSpeed(t){
+  var tries=[];
+  function once(n){
+    if(n>=3)return Promise.resolve(tries);
+    return timedFetch(t.origin+"/?cncheck="+Date.now()+"-"+n,{mode:"no-cors",cache:"no-store"})
+      .then(function(r){if(!r.err)tries.push(r.ms);return once(n+1);});
+  }
+  var dnsStart=performance.now();
+  var dnsP=dnsQuery(t.host,"A").then(function(a){return {a:a,ms:performance.now()-dnsStart};});
+  return Promise.all([once(0),dnsP]).then(function(out){
+    var times=out[0],dns=out[1];
+    var avg=times.length?times.reduce(function(a,b){return a+b;},0)/times.length:null;
+    var best=times.length?Math.min.apply(null,times):null;
+    var cls=avg==null?"bad":avg<600?"good":avg<1500?"mid":"bad";
+    var verdict=avg==null?"تعذر القياس":avg<600?"سريع":avg<1500?"متوسط":"بطيء من اتصالك";
+    $("speedGrid").innerHTML=
+      metric("متوسط زمن الاستجابة",avg==null?"—":Math.round(avg)+" مللي ثانية",cls)+
+      metric("أسرع محاولة",best==null?"—":Math.round(best)+" مللي ثانية")+
+      metric("زمن حل DNS",Math.round(dns.ms)+" مللي ثانية")+
+      metric("التقييم من اتصالك",verdict,cls,true);
+    show("speedCard");
+    reportLines.push("سرعة الاستجابة: "+(avg==null?"تعذر القياس":Math.round(avg)+"ms متوسط، "+Math.round(best)+"ms أسرع محاولة")+" | DNS: "+Math.round(dns.ms)+"ms");
+    return {avg:avg,verdict:verdict,cls:cls,aRecords:dns.a};
+  });
+}
+
+function checkDomain(t){
+  return fetch("https://rdap.org/domain/"+encodeURIComponent(t.domain))
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(d){
+      var events={};
+      (d.events||[]).forEach(function(e){events[e.eventAction]=e.eventDate;});
+      var reg=events.registration?new Date(events.registration):null;
+      var exp=events.expiration?new Date(events.expiration):null;
+      var now=new Date();
+      var age=reg?ageText(reg,now):null;
+      var left=exp?ageText(now,exp):null;
+      var registrar="";
+      (d.entities||[]).forEach(function(en){
+        if((en.roles||[]).indexOf("registrar")>-1&&en.vcardArray){
+          (en.vcardArray[1]||[]).forEach(function(v){if(v[0]==="fn")registrar=v[3];});
+        }
+      });
+      var ns=(d.nameservers||[]).map(function(n){return n.ldhName;}).join("<br>");
+      var html="";
+      html+=row("الدومين",'<span class="ltr">'+esc(t.domain)+"</span>");
+      if(reg)html+=row("تاريخ التسجيل",fmtDate(reg));
+      if(age)html+=row("عمر الدومين",age.text+" ("+age.days.toLocaleString("ar-EG")+" يوم)");
+      if(exp)html+=row("تاريخ الانتهاء",fmtDate(exp)+(left?" — متبقي "+left.text:""));
+      if(registrar)html+=row("شركة التسجيل",esc(registrar));
+      if(d.status&&d.status.length)html+=row("حالة الدومين",'<span class="ltr">'+esc(d.status.join(", "))+"</span>");
+      if(ns)html+=row("خوادم الأسماء NS",'<span class="ltr">'+ns+"</span>");
+      $("domainTable").innerHTML=html;
+      show("domainCard");
+      reportLines.push("عمر الدومين: "+(age?age.text:"غير متاح")+(exp?" | الانتهاء: "+exp.toISOString().slice(0,10):""));
+      return {age:age,exp:exp,reg:reg};
+    })
+    .catch(function(){
+      $("domainTable").innerHTML=row("الدومين",'<span class="ltr">'+esc(t.domain)+"</span>")+row("بيانات التسجيل","تعذر جلبها من RDAP لهذا الامتداد أو الدومين غير مسجل.");
+      show("domainCard");
+      return {age:null};
+    });
+}
+
+function checkServerSecurity(t,aRecords){
+  var ip=aRecords&&aRecords.length?aRecords[0].data:null;
+  var ipP=ip?fetch("https://ipwho.is/"+encodeURIComponent(ip)).then(function(r){return r.json();}).catch(function(){return null;}):Promise.resolve(null);
+  return Promise.all([hackHeaders(t.host),ipP,hackHeaders(t.host+"/robots.txt"),hackHeaders(t.host+"/sitemap.xml")])
+  .then(function(out){
+    var h=parseHeaders(out[0]),ipInfo=out[1];
+    var robots=parseHeaders(out[2]),sitemap=parseHeaders(out[3]);
+    var quota=/API count exceeded/i.test(out[0]||"");
+    var m=h.map;
+    var httpsOk=/^https:/.test(t.origin);
+    var serverHtml="";
+    serverHtml+=row("حالة الاستجابة",'<span class="ltr">'+esc(h.statusLine||"غير متاحة")+"</span>");
+    serverHtml+=row("عدد التحويلات Redirects",String(h.redirects));
+    if(ip)serverHtml+=row("عنوان IP",'<span class="ltr">'+esc(ip)+"</span>"+(aRecords.length>1?" (+"+(aRecords.length-1)+" عناوين أخرى)":""));
+    if(ipInfo&&ipInfo.success){
+      serverHtml+=row("بلد الاستضافة",esc(ipInfo.country||"")+(ipInfo.city?" — "+esc(ipInfo.city):""));
+      if(ipInfo.connection)serverHtml+=row("شركة الاستضافة / الشبكة",esc(ipInfo.connection.org||ipInfo.connection.isp||"")+(ipInfo.connection.asn?' <span class="ltr">(AS'+esc(ipInfo.connection.asn)+")</span>":""));
+    }
+    if(m.server)serverHtml+=row("برنامج الخادم",'<span class="ltr">'+esc(m.server)+"</span>");
+    if(m["content-type"])serverHtml+=row("نوع المحتوى",'<span class="ltr">'+esc(m["content-type"])+"</span>");
+    if(m["content-length"])serverHtml+=row("حجم HTML الرئيسي",(parseInt(m["content-length"],10)/1024).toFixed(1)+" كيلوبايت");
+    serverHtml+=row("ضغط المحتوى",badge(!!m["content-encoding"],"مفعّل ("+(m["content-encoding"]||"")+")","غير ظاهر"));
+    serverHtml+=row("التخزين المؤقت Cache",m["cache-control"]?'<span class="ltr">'+esc(m["cache-control"])+"</span>":"غير ظاهر في الهيدرز");
+    serverHtml+=row("ملف robots.txt",quota?badge(false,"","تعذر التأكد - حد خدمة الفحص اليومي"):badge(/200/.test(robots.statusLine),"موجود","غير موجود أو تعذر التأكد"));
+    serverHtml+=row("ملف sitemap.xml",quota?badge(false,"","تعذر التأكد - حد خدمة الفحص اليومي"):badge(/200/.test(sitemap.statusLine),"موجود","غير موجود أو تعذر التأكد"));
+    $("serverTable").innerHTML=serverHtml;
+    show("serverCard");
+
+    var checks=[
+      ["HTTPS",httpsOk],
+      ["HSTS (Strict-Transport-Security)",!!m["strict-transport-security"]],
+      ["X-Frame-Options (منع التضمين)",!!m["x-frame-options"]],
+      ["X-Content-Type-Options",!!m["x-content-type-options"]],
+      ["Content-Security-Policy",!!m["content-security-policy"]],
+      ["Referrer-Policy",!!m["referrer-policy"]],
+      ["Permissions-Policy",!!m["permissions-policy"]]
+    ];
+    var score=checks.filter(function(c){return c[1];}).length;
+    var secHtml=row("نتيجة هيدرز الأمان",quota?"تعذر التأكد — تجاوز حد خدمة الهيدرز اليومي لاتصالك، حاول غداً":score+" من "+checks.length);
+    checks.forEach(function(c,i){secHtml+=row(c[0],quota&&i>0?badge(false,"","تعذر التأكد"):badge(c[1],"موجود","غير موجود"));});
+    $("securityTable").innerHTML=secHtml;
+    show("securityCard");
+
+    if(out[0]){$("rawHeaders").textContent=out[0].trim();show("headersCard");}
+    reportLines.push("الخادم: "+(h.statusLine||"")+" | IP: "+(ip||"—")+" | الأمان: "+score+"/"+checks.length);
+    return {score:score,total:checks.length,ip:ip,ipInfo:ipInfo,quota:quota};
+  });
+}
+
+function checkDns(t){
+  var types=["A","AAAA","CNAME","MX","NS","TXT"];
+  var jobs=types.map(function(ty){return dnsQuery(t.host,ty);});
+  jobs.push(dnsQuery("_dmarc."+t.domain,"TXT"));
+  return Promise.all(jobs).then(function(res){
+    var html="";
+    types.forEach(function(ty,i){
+      var recs=res[i];
+      if(recs&&recs.length){
+        html+=row(ty,recs.map(function(r){return '<span class="ltr">'+esc(r.data)+'</span> <span style="color:#64748b">(TTL '+r.ttl+")</span>";}).join("<br>"));
+      }else{
+        html+=row(ty,'<span style="color:#64748b">لا توجد سجلات</span>');
+      }
+    });
+    var txt=(res[5]||[]).map(function(r){return r.data;}).join(" ");
+    var dmarc=(res[6]||[]).map(function(r){return r.data;}).join(" ");
+    html+=row("SPF للبريد",badge(/v=spf1/.test(txt),"موجود","غير موجود"));
+    html+=row("DMARC للبريد",badge(/v=DMARC1/.test(dmarc),"موجود","غير موجود"));
+    $("dnsTable").innerHTML=html;
+    show("dnsCard");
+    return res;
+  });
+}
+
+function run(){
+  var t=parseTarget(input.value);
+  if(!t){setStatus("اكتب دوميناً صحيحاً مثل example.com",true);input.focus();return;}
+  runBtn.disabled=true;copyBtn.classList.add("hidden");
+  ["summaryCard","speedCard","domainCard","serverCard","securityCard","dnsCard","headersCard"].forEach(function(id){$(id).classList.add("hidden");});
+  reportLines=["تقرير فحص موقع: "+t.host,"التاريخ: "+new Date().toLocaleString("ar-EG")];
+  setStatus("جار فحص "+t.host+" ...");
+  statusEl.insertAdjacentHTML("afterbegin",'<span class="spin"></span>');
+
+  var speedP=checkSpeed(t);
+  var domainP=checkDomain(t);
+  var dnsP=checkDns(t);
+  var serverP=speedP.then(function(s){return checkServerSecurity(t,s.aRecords);});
+
+  Promise.all([speedP,domainP,serverP,dnsP]).then(function(out){
+    var s=out[0],d=out[1],sv=out[2];
+    $("sumDomain").textContent=t.host;
+    $("summaryGrid").innerHTML=
+      metric("سرعة الاستجابة",s.avg==null?"—":Math.round(s.avg)+" مللي ثانية",s.cls)+
+      metric("عمر الدومين",d.age?d.age.text:"غير متاح","",true)+
+      metric("هيدرز الأمان",sv.quota?"تعذر التأكد":sv.score+" من "+sv.total,sv.quota?"mid":sv.score>=5?"good":sv.score>=3?"mid":"bad",!!sv.quota)+
+      metric("عنوان IP",sv.ip||"—","",true);
+    show("summaryCard");
+    setStatus("اكتمل فحص "+t.host+". راجع النتائج بالأسفل.");
+    copyBtn.classList.remove("hidden");
+    runBtn.disabled=false;
+    notifyHeight();
+  }).catch(function(){
+    setStatus("حدث خطأ أثناء الفحص. تأكد من الدومين وحاول مرة أخرى.",true);
+    runBtn.disabled=false;
+  });
+}
+
+function notifyHeight(){
+  try{parent.postMessage({type:"cn-site-checker-height",height:document.documentElement.scrollHeight},"*");}catch(e){}
+}
+window.addEventListener("load",notifyHeight);
+window.addEventListener("resize",notifyHeight);
+setInterval(notifyHeight,1500);
+
+runBtn.addEventListener("click",run);
+input.addEventListener("keydown",function(e){if(e.key==="Enter")run();});
+copyBtn.addEventListener("click",function(){
+  var text=reportLines.join("\n");
+  function done(){setStatus("تم نسخ التقرير.");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback();});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){setStatus("تعذر النسخ التلقائي.",true);}
+    document.body.removeChild(ta);
+  }
+});
+})();
+</script>
+<footer>أداة مجانية من <a href="https://www.cybenode.site">CybeNode</a> — فحص سريع من متصفحك، بلا تسجيل.</footer>
+</body>
+</html>
